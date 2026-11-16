@@ -2396,4 +2396,91 @@ mod json_serde {
             }
         }
     }
+
+    // `rejected_<signal>` is an int64, so OTLP/JSON writes it as a decimal
+    // string and readers must accept both strings and numbers.
+    mod partial_success_rejected_count {
+        #[allow(unused_imports)]
+        use super::*;
+
+        #[cfg(feature = "trace")]
+        #[test]
+        fn trace() {
+            for json in [
+                r#"{"partialSuccess":{"rejectedSpans":"5"}}"#,
+                r#"{"partialSuccess":{"rejectedSpans":5}}"#,
+            ] {
+                let response: ExportTraceServiceResponse = serde_json::from_str(json).unwrap();
+                assert_eq!(
+                    response.partial_success.unwrap().rejected_spans,
+                    5,
+                    "{json}"
+                );
+            }
+            let response: ExportTraceServiceResponse =
+                serde_json::from_str(r#"{"partialSuccess":{"rejectedSpans":5}}"#).unwrap();
+            let json = serde_json::to_value(&response).unwrap();
+            assert_eq!(json["partialSuccess"]["rejectedSpans"], "5");
+        }
+
+        #[cfg(feature = "metrics")]
+        #[test]
+        fn metrics() {
+            for json in [
+                r#"{"partialSuccess":{"rejectedDataPoints":"5"}}"#,
+                r#"{"partialSuccess":{"rejectedDataPoints":5}}"#,
+            ] {
+                let response: ExportMetricsServiceResponse = serde_json::from_str(json).unwrap();
+                assert_eq!(
+                    response.partial_success.unwrap().rejected_data_points,
+                    5,
+                    "{json}"
+                );
+            }
+            let response: ExportMetricsServiceResponse =
+                serde_json::from_str(r#"{"partialSuccess":{"rejectedDataPoints":5}}"#).unwrap();
+            let json = serde_json::to_value(&response).unwrap();
+            assert_eq!(json["partialSuccess"]["rejectedDataPoints"], "5");
+        }
+
+        #[cfg(feature = "logs")]
+        #[test]
+        fn logs() {
+            for json in [
+                r#"{"partialSuccess":{"rejectedLogRecords":"5"}}"#,
+                r#"{"partialSuccess":{"rejectedLogRecords":5}}"#,
+            ] {
+                let response: ExportLogsServiceResponse = serde_json::from_str(json).unwrap();
+                assert_eq!(
+                    response.partial_success.unwrap().rejected_log_records,
+                    5,
+                    "{json}"
+                );
+            }
+            let response: ExportLogsServiceResponse =
+                serde_json::from_str(r#"{"partialSuccess":{"rejectedLogRecords":5}}"#).unwrap();
+            let json = serde_json::to_value(&response).unwrap();
+            assert_eq!(json["partialSuccess"]["rejectedLogRecords"], "5");
+        }
+
+        #[cfg(feature = "profiles")]
+        #[test]
+        fn profiles() {
+            for json in [
+                r#"{"partialSuccess":{"rejectedProfiles":"5"}}"#,
+                r#"{"partialSuccess":{"rejectedProfiles":5}}"#,
+            ] {
+                let response: ExportProfilesServiceResponse = serde_json::from_str(json).unwrap();
+                assert_eq!(
+                    response.partial_success.unwrap().rejected_profiles,
+                    5,
+                    "{json}"
+                );
+            }
+            let response: ExportProfilesServiceResponse =
+                serde_json::from_str(r#"{"partialSuccess":{"rejectedProfiles":5}}"#).unwrap();
+            let json = serde_json::to_value(&response).unwrap();
+            assert_eq!(json["partialSuccess"]["rejectedProfiles"], "5");
+        }
+    }
 }

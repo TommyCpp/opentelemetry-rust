@@ -6,6 +6,11 @@
   trace flags (`sampled`, `random-trace-id`); propagator-private bits such as the B3
   propagator's deferred marker are no longer exported
   ([#3270](https://github.com/open-telemetry/opentelemetry-rust/issues/3270)).
+- **Bug fix**: Encode the `rejected_<signal>` counts of OTLP/JSON export partial
+  success responses as decimal strings, and accept both strings and numbers when
+  decoding. A response such as `{"partialSuccess":{"rejectedSpans":"5"}}` failed to
+  decode, so the HTTP/JSON exporters dropped the partial success warning
+  ([#3328](https://github.com/open-telemetry/opentelemetry-rust/issues/3328)).
 ## 0.33.1
 
 Released 2026-Oct-08
