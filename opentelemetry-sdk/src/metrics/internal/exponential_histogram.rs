@@ -600,6 +600,25 @@ mod tests {
 
     use super::*;
 
+    /// Regression probe for an i32 overflow in `scale_change`.
+    ///
+    /// At scale 20 the smallest subnormal maps to bin -1_126_170_625 and
+    /// `f64::MAX` maps to bin 1_073_741_823; `high - low` then exceeds
+    /// `i32::MAX`. Debug builds panic with "attempt to subtract with
+    /// overflow"; release builds panic with "capacity overflow".
+    #[test]
+    #[ignore = "known bug: scale_change overflows i32 for extreme value ranges"]
+    fn expo_histogram_extreme_range_does_not_overflow() {
+        let mut dp = ExpoHistogramDataPoint::<f64>::new(&BucketConfig {
+            max_size: 160,
+            max_scale: 20,
+        });
+        dp.record(f64::from_bits(1));
+        dp.record(f64::MAX);
+        assert_eq!(dp.count, 2);
+        assert!(dp.pos_buckets.counts.len() <= 160);
+    }
+
     const CARDINALITY_LIMIT_DEFAULT: usize = 2000;
 
     #[test]
